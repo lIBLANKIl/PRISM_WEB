@@ -5,3 +5,5 @@ node_modules
 .env
 __pycache__/
 .venv/
+start.local.bat
+server/models.json

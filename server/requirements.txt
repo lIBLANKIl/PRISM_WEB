@@ -1,3 +1,4 @@
+# 웹 서버용. start.bat이 학습용 가상환경에 자동으로 설치합니다.
+# torch(ROCm) · transformers · peft는 학습용 가상환경에 이미 있는 것을 그대로 씁니다.
 fastapi>=0.115
 uvicorn>=0.30
-httpx>=0.27

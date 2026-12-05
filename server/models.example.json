@@ -1,0 +1,17 @@
+{
+  "default": "qwen3-dpo",
+  "models": [
+    {
+      "id": "qwen3-dpo",
+      "label": "Qwen3-8B · DPO",
+      "base": "<베이스 모델 폴더 경로>",
+      "adapter": "<DPO 어댑터 폴더 경로>"
+    },
+    {
+      "id": "qwen3-sft",
+      "label": "Qwen3-8B · SFT",
+      "base": "<베이스 모델 폴더 경로>",
+      "adapter": "<SFT 어댑터 폴더 경로>"
+    }
+  ]
+}

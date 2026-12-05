@@ -48,11 +48,19 @@ const logo = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}favicon.svg`;
     <main class="flex min-w-0 flex-[999_1_560px] flex-col">
       <header class="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-b border-line bg-white px-5 py-4 sm:px-8">
         <h1 id="conv-title" class="text-base font-semibold">새 대화</h1>
+        <div class="flex flex-wrap items-center gap-2">
+        <label class="flex items-center gap-2 text-[13px] text-muted">
+          모델
+          <select id="model-select" class="h-9 rounded-lg border border-edge bg-white px-2 text-[13px] text-ink"></select>
+        </label>
+        <span id="model-status" class="text-xs text-muted"></span>
         <span class="pill bg-[#e6f4ec] font-semibold text-ins">
           <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="3" y="6" width="8" height="6" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"></rect><path d="M5 6V4.5a2 2 0 0 1 4 0V6" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg>
           입력한 글은 외부로 전송되지 않습니다
         </span>
+        </div>
       </header>
+      <p id="prompt-warn" hidden class="border-b border-[#f3d9a4] bg-[#fdf6e7] px-5 py-2 text-[13px] text-[#7a4b00] sm:px-8"></p>
 
       <div id="threads" class="mx-auto flex w-full max-w-[880px] flex-1 flex-col px-5 py-8 sm:px-8">
         <p id="empty" class="my-auto text-center text-sm leading-7 text-muted">
@@ -175,6 +183,52 @@ const logo = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}favicon.svg`;
   });
   const getHide = () => chips.filter((c) => c.getAttribute("aria-pressed") === "true").map((c) => c.dataset.attr!);
 
+  // ---------- 모델 선택 ----------
+  const modelSelect = $<HTMLSelectElement>("model-select");
+  const modelStatus = $("model-status");
+  let pollTimer: number | undefined;
+
+  type ModelsInfo = {
+    models: { id: string; label: string }[];
+    default: string | null;
+    current: string | null;
+    status: "idle" | "loading" | "ready" | "error";
+    error: string | null;
+    prompt: string;
+  };
+
+  function paintStatus(s: ModelsInfo) {
+    const label = s.models.find((m) => m.id === s.current)?.label ?? "";
+    modelStatus.style.color = s.status === "error" ? "#A3341F" : "";
+    modelStatus.textContent =
+      s.status === "loading" ? "모델을 불러오는 중…" : s.status === "error" ? `불러오기 실패: ${s.error ?? ""}` : s.status === "ready" ? `${label} 준비됨` : "";
+  }
+
+  async function refreshModels(first = false) {
+    try {
+      const s: ModelsInfo = await (await fetch("/api/models")).json();
+      if (first) {
+        modelSelect.replaceChildren(...s.models.map((m) => new Option(m.label, m.id)));
+        modelSelect.value = s.current ?? s.default ?? "";
+        if (!s.models.length) modelStatus.textContent = "server/models.json에 모델을 등록하세요";
+        const warn = $("prompt-warn");
+        warn.hidden = s.prompt === "prism-student-prompt-v1";
+        warn.textContent = `학습용 프롬프트를 불러오지 못해 임시 프롬프트로 동작 중입니다 (${s.prompt}). start.local.bat의 PRISM_REPO를 확인하세요.`;
+      }
+      paintStatus(s);
+      clearTimeout(pollTimer);
+      if (s.status === "loading" || s.status === "idle") pollTimer = window.setTimeout(() => refreshModels(), 2000);
+    } catch {
+      modelStatus.textContent = "서버에 연결할 수 없습니다";
+    }
+  }
+
+  modelSelect.addEventListener("change", async () => {
+    await fetch("/api/load", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: modelSelect.value }) });
+    refreshModels();
+  });
+  refreshModels(true);
+
   // ---------- 대화 (이 창의 메모리에만 존재) ----------
   type Conv = { title: string; el: HTMLElement; li: HTMLLIElement };
   const convs: Conv[] = [];
@@ -215,11 +269,11 @@ const logo = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}favicon.svg`;
   $("new-btn").addEventListener("click", () => { show(null); input.focus(); });
 
   // ---------- 스트리밍 ----------
-  async function* stream(text: string, m: string, hide: string[]): AsyncGenerator<string> {
+  async function* stream(text: string, m: string, hide: string[], model: string): AsyncGenerator<string> {
     const r = await fetch("/api/anonymize", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, mode: m, hide }),
+      body: JSON.stringify({ text, mode: m, hide, model }),
     });
     if (!r.ok || !r.body) throw new Error(`서버 응답 오류 (${r.status})`);
     const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -257,6 +311,8 @@ const logo = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}favicon.svg`;
   async function run(text: string) {
     const m = mode;
     const hide = m === "manual" ? getHide() : [];
+    const model = modelSelect.value;
+    const modelLabel = modelSelect.selectedOptions[0]?.text ?? model;
     if (!current) show(createConv(text));
     const conv = current!;
 
@@ -280,7 +336,7 @@ const logo = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}favicon.svg`;
 
     const setSummary = (extra = "") => {
       const n = countChanges(segs);
-      summary.textContent = (n ? `바뀐 구간 ${n}곳` : "바뀐 구간 없음") + extra;
+      summary.textContent = (n ? `바뀐 구간 ${n}곳` : "바뀐 구간 없음") + ` · ${modelLabel}` + extra;
     };
 
     const generate = async () => {
@@ -292,11 +348,12 @@ const logo = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}favicon.svg`;
       tabs.forEach((b) => (b.disabled = true));
       sendBtn.disabled = true;
       try {
-        for await (const chunk of stream(text, m, hide)) {
+        for await (const chunk of stream(text, m, hide, model)) {
           rewritten += chunk;
           body.textContent = rewritten;
         }
         rewritten = rewritten.trim();
+        refreshModels();
         segs = diffWords(text, rewritten);
         setSummary();
         renderSegs(body, segs, view);
