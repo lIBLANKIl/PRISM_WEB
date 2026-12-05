@@ -24,7 +24,8 @@ HERE = Path(__file__).parent
 WEB_DIR = HERE / "web"  # npm run build 결과물
 CONFIG = HERE / "models.json"
 
-config = json.loads(CONFIG.read_text(encoding="utf-8")) if CONFIG.exists() else {"models": []}
+# utf-8-sig: Windows PowerShell이 붙이는 BOM이 있어도 읽힘
+config = json.loads(CONFIG.read_text(encoding="utf-8-sig")) if CONFIG.exists() else {"models": []}
 engine = Engine(config["models"])
 DEFAULT = config.get("default") or (config["models"][0]["id"] if config["models"] else None)
 
@@ -75,11 +76,10 @@ def anonymize(body: AnonymizeIn):
     model_id = body.model or DEFAULT
     if model_id not in engine.models:
         raise HTTPException(404, "server/models.json에 모델이 없습니다")
-    messages = prompt.build_messages(body.text, body.mode, body.hide)
-
     def gen():
         started = False
         try:
+            messages = prompt.build_messages(body.text, body.mode, body.hide)
             for piece in engine.generate(model_id, messages):
                 if not started:  # 앞쪽 공백·줄바꿈 제거
                     piece = piece.lstrip()
