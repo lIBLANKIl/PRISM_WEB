@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="PRISM icon">
+  <title>PRISM</title>
+  <defs>
+    <linearGradient id="g1" x1="100" y1="0" x2="182" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2EC4FF" stop-opacity="0.28"/><stop offset="1" stop-color="#2EC4FF" stop-opacity="0"/></linearGradient>
+    <linearGradient id="g2" x1="100" y1="0" x2="182" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2EC4FF" stop-opacity="0.5"/><stop offset="1" stop-color="#2EC4FF" stop-opacity="0.05"/></linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2B3A8F"/><stop offset="1" stop-color="#141B45"/>
+    </linearGradient>
+    <linearGradient id="tri" x1="0" y1="14" x2="0" y2="102" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C9D3FF"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+  <g transform="translate(8,30) scale(0.55)">
+    <polygon points="4,22.00 66,56 66,58 4,35.33" fill="#FF5C5C" stroke="#FF5C5C" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="4,35.33 66,58 66,60 4,48.67" fill="#FF9F43" stroke="#FF9F43" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="4,48.67 66,60 66,62 4,62.00" fill="#FFD43B" stroke="#FFD43B" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="4,62.00 66,62 66,64 4,75.33" fill="#3DCB8F" stroke="#3DCB8F" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="4,75.33 66,64 66,66 4,88.67" fill="#4DA3FF" stroke="#4DA3FF" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="4,88.67 66,66 66,68 4,102.00" fill="#9B6BFF" stroke="#9B6BFF" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="100,54 182,40 182,84 100,70" fill="url(#g1)"/>
+    <polygon points="100,58 182,50 182,74 100,66" fill="url(#g2)"/>
+    <line x1="100" y1="62" x2="178" y2="62" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+    <polygon points="84,14 128,102 40,102" fill="url(#tri)" stroke="url(#tri)" stroke-width="8" stroke-linejoin="round"/>
+    <circle cx="84" cy="72" r="6" fill="#1B2559"/>
+    <path d="M81,74 L87,74 L89.5,90 L78.5,90 Z" fill="#1B2559" stroke="#1B2559" stroke-width="2" stroke-linejoin="round"/>
+  </g>
+</svg>
